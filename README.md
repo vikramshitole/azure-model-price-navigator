@@ -79,7 +79,7 @@ node scripts/dump-prices.mjs docs/data eastus westus   # refresh only some regio
 npm run serve:site     # preview docs/ at http://localhost:8080
 ```
 
-`.github/workflows/pages.yml` runs daily (and on manual dispatch, and on pushes that change the
+`.github/workflows/pages.yml` runs weekly on Mondays (and on manual dispatch, and on pushes that change the
 app). It runs the tests, rebuilds `docs/`, refreshes the dumps, commits them if any price
 changed, and deploys `docs/` to Pages. One-time setup: **Settings → Pages → Source: GitHub
 Actions**. If a region fails to download, its previous dump is kept and marked `stale`.
