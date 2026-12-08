@@ -53,3 +53,33 @@ The UI's "API calls made" panel shows every `$filter` sent, with page counts and
 `any|standard|batch|priority|flex|provisioned`.
 
 `GET /api/regions`, `GET /api/deployment-types`
+
+## Static version (GitHub Pages)
+
+Browsers can't call `prices.azure.com` directly (no CORS headers), so the static build uses
+pre-downloaded JSON instead of the Node server. Everything for Pages lives in **`docs/`**:
+
+```
+docs/
+  index.html, app.js, styles.css   UI (copied from public/, marked data-mode="static")
+  staticApi.js                     data source that reads the dumps (from site/)
+  lib/                             shared search modules (copied from src/)
+  data/regions.json                region index + generatedAt timestamp
+  data/regions/<region>.json       every Foundry Models price row for that region (USD)
+```
+
+The static site runs the same `src/searchCore.js` as the server. It also builds the same OData
+`$filter` strings, but `src/odataEval.js` evaluates them locally against the region dump, so
+results match the live API. Prices are USD only.
+
+```bash
+npm run build:site     # copy UI + shared modules into docs/
+npm run dump           # download all regions into docs/data (≈45 regions, ~1 min)
+node scripts/dump-prices.mjs docs/data eastus westus   # refresh only some regions
+npm run serve:site     # preview docs/ at http://localhost:8080
+```
+
+`.github/workflows/pages.yml` runs daily (and on manual dispatch, and on pushes that change the
+app). It runs the tests, rebuilds `docs/`, refreshes the dumps, commits them if any price
+changed, and deploys `docs/` to Pages. One-time setup: **Settings → Pages → Source: GitHub
+Actions**. If a region fails to download, its previous dump is kept and marked `stale`.

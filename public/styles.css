@@ -46,3 +46,4 @@ pre { white-space: pre-wrap; word-break: break-all; background: var(--bg); paddi
 
 .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+#snapshot:empty { display: none; }

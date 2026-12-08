@@ -23,16 +23,41 @@ async function getJson(url) {
   return body;
 }
 
+// Static build (GitHub Pages): <html data-mode="static">. Data comes from JSON dumps in data/
+// instead of the Node server, because the Retail Prices API doesn't allow browser (CORS) calls.
+const STATIC = document.documentElement.dataset.mode === 'static';
+const api = STATIC
+  ? await import('./staticApi.js')
+  : {
+      deploymentTypes: () => getJson('/api/deployment-types'),
+      regions: () => getJson('/api/regions'),
+      search: (params) => getJson(`/api/skus?${params}`),
+    };
+
+async function initStatic() {
+  // Dumps are USD only.
+  $('#currency').innerHTML = '<option>USD</option>';
+  $('#currency').disabled = true;
+  $('#apicalls summary').textContent = 'Filters applied (same OData $filter as the live API, run on the JSON snapshot)';
+  try {
+    const idx = await api.index();
+    $('#snapshot').innerHTML = `Price snapshot from <b>${esc(new Date(idx.generatedAt).toUTCString())}</b> (USD).`;
+  } catch {
+    /* region loading below reports the error */
+  }
+}
+
 async function init() {
   $('#model-suggestions').innerHTML = SUGGESTIONS.map((m) => `<option value="${esc(m)}">`).join('');
+  if (STATIC) await initStatic();
 
-  const types = await getJson('/api/deployment-types');
+  const types = await api.deploymentTypes();
   $('#deployment').innerHTML = types.map((t) => `<option value="${esc(t.value)}">${esc(t.label)}</option>`).join('');
 
   try {
-    const regions = await getJson('/api/regions');
+    const regions = await api.regions();
     $('#region').innerHTML = regions
-      .map((r) => `<option value="${esc(r.name)}" ${r.name === 'eastus' ? 'selected' : ''}>${esc(r.name)} (${esc(r.location)})</option>`)
+      .map((r) => `<option value="${esc(r.name)}" ${r.name === 'eastus' ? 'selected' : ''}>${esc(r.name)} (${esc(r.location)})${r.stale ? ' – stale' : ''}</option>`)
       .join('');
   } catch (e) {
     $('#region').outerHTML = `<input id="region" name="region" value="eastus" required title="ARM region name" />`;
@@ -44,7 +69,7 @@ async function init() {
   if (p.get('model')) $('#model').value = p.get('model');
   if (p.get('region')) $('#region').value = p.get('region');
   if (p.get('deployment')) $('#deployment').value = p.get('deployment');
-  if (p.get('currency')) $('#currency').value = p.get('currency');
+  if (p.get('currency') && !STATIC) $('#currency').value = p.get('currency');
   if (p.get('model')) search();
 }
 
@@ -119,7 +144,7 @@ function render(data) {
   $('#apicalls').hidden = false;
   $('#apicalls-body').innerHTML = data.apiCalls
     .map(
-      (c) => `<div class="call"><b>${esc(c.purpose)}</b> · ${c.items} items · ${c.pages} page(s)${c.cached ? ' · cached' : ''}${
+      (c) => `<div class="call"><b>${esc(c.purpose)}</b> · ${c.items} items${STATIC ? '' : ` · ${c.pages} page(s)`}${c.cached ? ' · cached' : ''}${
         c.truncated ? ' · <b>truncated</b>' : ''
       }<pre>$filter=${esc(c.filter)}</pre><a class="small" href="${esc(c.url)}" target="_blank" rel="noopener">open raw API URL</a></div>`,
     )
@@ -138,14 +163,24 @@ async function search(ev) {
   history.replaceState(null, '', `?${params}`);
 
   $('#go').disabled = true;
-  setStatus('<span class="spinner"></span> Querying the Azure Retail Prices API and following all result pages…');
+  setStatus(
+    STATIC
+      ? '<span class="spinner"></span> Loading the price snapshot for this region…'
+      : '<span class="spinner"></span> Querying the Azure Retail Prices API and following all result pages…',
+  );
   $('#notes').innerHTML = $('#results').innerHTML = $('#related').innerHTML = '';
   try {
     const t0 = performance.now();
-    const data = await getJson(`/api/skus?${params}`);
+    const data = await api.search(params);
     render(data);
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
     const pages = data.apiCalls.reduce((n, c) => n + c.pages, 0);
-    setStatus(`${data.results.length} exact SKU(s) found in ${((performance.now() - t0) / 1000).toFixed(1)}s (${data.apiCalls.length} API call(s), ${pages} page(s)).`, 'ok');
+    setStatus(
+      STATIC
+        ? `${data.results.length} exact SKU(s) found in ${secs}s (${data.apiCalls.length} filter(s) on the snapshot).`
+        : `${data.results.length} exact SKU(s) found in ${secs}s (${data.apiCalls.length} API call(s), ${pages} page(s)).`,
+      'ok',
+    );
   } catch (e) {
     setStatus(`Error: ${esc(e.message)}`, 'err');
   } finally {

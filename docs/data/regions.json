@@ -1,0 +1,227 @@
+{
+  "generatedAt": "2026-12-08T13:35:47.200Z",
+  "currencyCode": "USD",
+  "source": "https://prices.azure.com/api/retail/prices",
+  "regions": [
+    {
+      "name": "australiaeast",
+      "location": "AU East",
+      "items": 1234
+    },
+    {
+      "name": "belgiumcentral",
+      "location": "BE Central",
+      "items": 110
+    },
+    {
+      "name": "brazilsouth",
+      "location": "BR South",
+      "items": 1015
+    },
+    {
+      "name": "canadacentral",
+      "location": "CA Central",
+      "items": 609
+    },
+    {
+      "name": "canadaeast",
+      "location": "CA East",
+      "items": 1072
+    },
+    {
+      "name": "centralindia",
+      "location": "IN Central",
+      "items": 183
+    },
+    {
+      "name": "centralus",
+      "location": "US Central",
+      "items": 1682
+    },
+    {
+      "name": "eastasia",
+      "location": "AP East",
+      "items": 152
+    },
+    {
+      "name": "eastus",
+      "location": "US East",
+      "items": 2141
+    },
+    {
+      "name": "eastus2",
+      "location": "US East 2",
+      "items": 2212
+    },
+    {
+      "name": "francecentral",
+      "location": "FR Central",
+      "items": 1855
+    },
+    {
+      "name": "germanynorth",
+      "location": "DE North",
+      "items": 188
+    },
+    {
+      "name": "germanywestcentral",
+      "location": "DE West Central",
+      "items": 1824
+    },
+    {
+      "name": "indonesiacentral",
+      "location": "ID Central",
+      "items": 365
+    },
+    {
+      "name": "italynorth",
+      "location": "IT North",
+      "items": 1080
+    },
+    {
+      "name": "japaneast",
+      "location": "JA East",
+      "items": 1151
+    },
+    {
+      "name": "japanwest",
+      "location": "JA West",
+      "items": 393
+    },
+    {
+      "name": "jioindiawest",
+      "location": "IN West Jio",
+      "items": 152
+    },
+    {
+      "name": "koreacentral",
+      "location": "KR Central",
+      "items": 1184
+    },
+    {
+      "name": "malaysiawest",
+      "location": "MY West",
+      "items": 493
+    },
+    {
+      "name": "northcentralus",
+      "location": "US North Central",
+      "items": 2136
+    },
+    {
+      "name": "northeurope",
+      "location": "EU North",
+      "items": 1285
+    },
+    {
+      "name": "norwayeast",
+      "location": "NO East",
+      "items": 1432
+    },
+    {
+      "name": "polandcentral",
+      "location": "PL Central",
+      "items": 1811
+    },
+    {
+      "name": "qatarcentral",
+      "location": "QA Central",
+      "items": 331
+    },
+    {
+      "name": "southafricanorth",
+      "location": "ZA North",
+      "items": 1023
+    },
+    {
+      "name": "southcentralus",
+      "location": "US South Central",
+      "items": 2049
+    },
+    {
+      "name": "southeastasia",
+      "location": "AP Southeast",
+      "items": 785
+    },
+    {
+      "name": "southindia",
+      "location": "IN South",
+      "items": 1137
+    },
+    {
+      "name": "spaincentral",
+      "location": "ES Central",
+      "items": 1825
+    },
+    {
+      "name": "swedencentral",
+      "location": "SE Central",
+      "items": 2205
+    },
+    {
+      "name": "switzerlandnorth",
+      "location": "CH North",
+      "items": 1447
+    },
+    {
+      "name": "switzerlandwest",
+      "location": "CH West",
+      "items": 780
+    },
+    {
+      "name": "uaenorth",
+      "location": "AE North",
+      "items": 1080
+    },
+    {
+      "name": "uksouth",
+      "location": "UK South",
+      "items": 1182
+    },
+    {
+      "name": "ukwest",
+      "location": "UK West",
+      "items": 329
+    },
+    {
+      "name": "usgovarizona",
+      "location": "US Gov AZ",
+      "items": 343
+    },
+    {
+      "name": "usgovtexas",
+      "location": "US Gov TX",
+      "items": 6
+    },
+    {
+      "name": "usgovvirginia",
+      "location": "US Gov Virginia",
+      "items": 352
+    },
+    {
+      "name": "westcentralus",
+      "location": "US West Central",
+      "items": 1080
+    },
+    {
+      "name": "westeurope",
+      "location": "EU West",
+      "items": 1861
+    },
+    {
+      "name": "westus",
+      "location": "US West",
+      "items": 2056
+    },
+    {
+      "name": "westus2",
+      "location": "US West 2",
+      "items": 1231
+    },
+    {
+      "name": "westus3",
+      "location": "US West 3",
+      "items": 2114
+    }
+  ]
+}

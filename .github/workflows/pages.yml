@@ -1,0 +1,81 @@
+name: Refresh prices and deploy Pages
+
+# Downloads every region's Foundry Models prices into docs/data (the browser can't call
+# prices.azure.com directly because of CORS), commits the dump if it changed, and deploys
+# docs/ to GitHub Pages. Settings > Pages > Source must be "GitHub Actions".
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # daily, 03:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'site/**'
+      - 'src/**'
+      - 'scripts/**'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Build static site
+        run: node scripts/build-site.mjs docs
+
+      - name: Dump prices for every region
+        run: node scripts/dump-prices.mjs docs/data
+
+      - name: Commit changes
+        run: |
+          git add docs
+          # Skip the commit when only the generatedAt timestamp in regions.json changed.
+          files=$(git diff --cached --name-only | grep -vx 'docs/data/regions.json' || true)
+          index=$(git diff --cached -U0 -- docs/data/regions.json | grep -E '^[+-] ' | grep -v '"generatedAt"' || true)
+          if [ -z "$files" ] && [ -z "$index" ]; then
+            echo "No price or site changes."
+            git reset -q
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update price dump $(date -u +%Y-%m-%d)"
+          git pull -q --rebase
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

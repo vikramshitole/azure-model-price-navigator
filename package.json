@@ -10,7 +10,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "build:site": "node scripts/build-site.mjs",
+    "dump": "node scripts/dump-prices.mjs",
+    "serve:site": "node scripts/serve-site.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"
