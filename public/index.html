@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure Foundry Models – SKU Finder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Azure Foundry Models · SKU Finder</h1>
+    <p class="sub">Look up exact <code>skuId</code> / <code>meterId</code> values by model, region and deployment type, using the public
+      <a href="https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices" target="_blank" rel="noopener">Azure Retail Prices API</a>.</p>
+  </header>
+
+  <main>
+    <form id="search">
+      <label>Model name
+        <input id="model" name="model" list="model-suggestions" placeholder="e.g. gpt-4o, gpt-5.4-mini, DeepSeek-V3" required autocomplete="off" />
+        <datalist id="model-suggestions"></datalist>
+      </label>
+      <label>Region
+        <select id="region" name="region" required><option value="">Loading regions…</option></select>
+      </label>
+      <label>Deployment type
+        <select id="deployment" name="deployment"></select>
+      </label>
+      <label>Currency
+        <select id="currency" name="currency">
+          <option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>JPY</option>
+          <option>AUD</option><option>CAD</option><option>CHF</option><option>BRL</option><option>KRW</option>
+        </select>
+      </label>
+      <button type="submit" id="go">Find SKUs</button>
+    </form>
+
+    <div id="status" role="status"></div>
+    <section id="notes"></section>
+    <section id="results"></section>
+    <section id="related"></section>
+    <details id="apicalls" hidden>
+      <summary>API calls made (server-side OData filters)</summary>
+      <div id="apicalls-body"></div>
+    </details>
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
